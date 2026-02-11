@@ -1,8 +1,6 @@
-com\example\management\repository\UserRepositoryImpl.class
-com\example\management\service\UserService.class
 com\example\management\controller\UserController.class
 com\example\management\model\User.class
-com\example\management\controller\TestController.class
+com\example\management\service\UserService.class
 com\example\management\ManagementApplication.class
 com\example\management\service\UserServiceImpl.class
 com\example\management\repository\UserRepository.class

@@ -1,150 +1,105 @@
-# Application de gestion des utilisateurs – Spring Boot(version MAP)
+# Application de Gestion d'Utilisateurs - Spring Boot + MySQL
 
-Projet réalisé dans le cadre de l’initiation au framework Spring Boot.
-Version utilisant une Map comme base de données.
+##  Objectif
 
-# Introduction
+L'objectif de cette application est de gérer des utilisateurs (ajouter, consulter, supprimer) en utilisant le **modèle MVC (Modèle-Vue-Contrôleur)** avec **Spring Boot** et une base de données **MySQL**.
 
-Cette application est une application Java Spring Boot développée selon l’architecture MVC (Modèle – Vue – Contrôleur).
-Elle permet de gérer des utilisateurs (ajout, affichage, suppression) en utilisant une Map comme base de données en mémoire.
+Cette version remplace la version Map par une vraie base de données.
 
-Cette version est une version d’initiation au framework Spring Boot, avant une future intégration avec une base de données MySQL.
+---
 
-# Architecture MVC
+## 🛠 Technologies utilisées
 
-L’architecture MVC permet de séparer les responsabilités de l’application :
+- Java 17
+- Spring Boot 3.2.2
+- Spring Data JPA
+- MySQL
+- Maven
+- Lombok (optionnel)
 
-Couche	Rôle
-Model	Représente les données et la logique métier
-Repository	Accès et gestion des données
-Service	Traitement métier et règles de gestion
-Controller	Point d’entrée de l’application
+---
 
-Structure du projet :
+## Structure du projet
 
-com.example.management
+management-sql/
 │
-├── model
-│   └── User.java
+├─ src/main/java/com/example/management/
+│ ├─ controller/
+│ │ └─ UserController.java
+│ ├─ model/
+│ │ └─ User.java
+│ ├─ repository/
+│ │ └─ UserRepository.java
+│ ├─ service/
+│ │ ├─ UserService.java
+│ │ └─ UserServiceImpl.java
+│ └─ ManagementApplication.java
 │
-├── repository
-│   ├── UserRepository.java
-│   └── UserRepositoryImpl.java
+├─ src/main/resources/
+│ └─ application.properties
 │
-├── service
-│   ├── UserService.java
-│   └── UserServiceImpl.java
-│
-├── controller
-│   └── UserController.java
-│
-└── ManagementApplication.java
+├─ pom.xml
+└─ README.md
 
-# Description des composants
-# Model : User
 
-Rôle :
-Le modèle représente les données manipulées par l’application.
-Classe : User
-Attributs :
-Long id : identifiant de l’utilisateur
-String name : nom de l’utilisateur
-String email : adresse email
+---
 
-Fonctions :
-Getters et Setters
-Méthode toString() pour l’affichage des informations
+##  Installation et configuration
 
-Cette classe correspond à une entité métier.
+1. **Cloner le projet** ou copier le dossier `management-sql` sur votre ordinateur.
 
-# Repository
+2. **Créer la base MySQL** :
 
-Rôle :
-Le repository est responsable de l’accès aux données.
-Il définit les opérations possibles sans se soucier de l’implémentation.
+```sql
+CREATE DATABASE managementdb;
+Configurer application.properties avec vos identifiants MySQL :
 
-Interface : UserRepository
+spring.datasource.url=jdbc:mysql://localhost:3306/managementdb?useSSL=false&serverTimezone=UTC
+spring.datasource.username=root
+spring.datasource.password=          # votre mot de passe MySQL
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
 
-Méthodes :
-save(User user) : enregistrer un utilisateur
-findById(Long id) : rechercher un utilisateur par son id
-findAll() : récupérer tous les utilisateurs
-delete(Long id) : supprimer un utilisateur
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQL8Dialect
 
-# Rôle de Optional
+server.port=8080
+ Compilation et lancement
+Ouvrir un terminal à la racine du projet (pom.xml).
 
-Optional permet d’indiquer qu’un résultat peut être présent ou absent.
-Il évite les erreurs de type NullPointerException et oblige le développeur à gérer le cas où l’objet n’existe pas.
+Compiler le projet :
 
-# RepositoryImpl
+mvn clean install
+Lancer l’application :
 
-Rôle :
-Implémente concrètement le repository.
-Classe : UserRepositoryImpl
-Utilise une Map<Long, User> comme base de données en mémoire
-La clé représente l’ID de l’utilisateur
-La valeur représente l’objet User
+mvn spring-boot:run
+L’application démarre sur le port 8080.
 
- Cette implémentation simule une base de données sans utiliser MySQL.
+Spring Boot crée automatiquement la table users dans MySQL.
 
-# Service
+# Utilisation (API REST)
+Méthode	URL	Description
+POST	/users/add	Ajouter un utilisateur
+GET	/users/all	Lister tous les utilisateurs
+GET	/users/{id}	Récupérer un utilisateur par ID
+DELETE	/users/delete/{id}	Supprimer un utilisateur
+Exemple JSON pour POST /users/add :
+{
+  "name": "Jean Dupont",
+  "email": "jean.dupont@example.com"
+}
+ # Architecture MVC
+Modèle (Model) : User.java contient les attributs d’un utilisateur et représente la table MySQL.
 
-Rôle :
-Le service contient la logique métier et sert d’intermédiaire entre le contrôleur et le repository.
-Interface : UserService
-Méthodes :
-addUser(User user)
-getUser(Long id)
-getAllUsers()
-deleteUser(Long id)
+Repository : UserRepository.java fournit automatiquement les méthodes CRUD grâce à Spring Data JPA.
 
-# ServiceImpl
+Service : UserService et UserServiceImpl contiennent la logique métier (ajout, suppression, récupération).
 
-Rôle :
-Implémente les règles métier définies dans le service.
-Classe : UserServiceImpl
-Appelle les méthodes du repository
-Gère la logique applicative
-Centralise les traitements métiers
+Contrôleur (Controller) : UserController.java gère les requêtes HTTP et interagit avec le service.
 
-# Controller
+# Remarques
+La version MySQL remplace la version Map.
 
-Rôle :Le contrôleur est le point d’entrée de l’application.
-Classe : UserController
-Fonctions :
-Ajout d’utilisateurs
-Récupération d’un utilisateur
-Suppression d’utilisateurs
-Affichage des résultats dans la console
+Spring Boot s’occupe de l’implémentation du repository automatiquement.
 
-Dans cette version, aucune interface graphique n’est utilisée.
-
-# Rôle de Spring Boot dans l’application
-Spring Boot facilite :
-La configuration automatique de l’application
-La gestion des dépendances via Maven
-L’injection de dépendances (@Autowired)
-La structuration du projet
-Annotations principales utilisées :
-@SpringBootApplication
-@Controller
-@Service
-@Repository
-
-# Choix de la Map comme base de données
-L’utilisation d’une Map permet :
-Une prise en main simple
-Une exécution rapide
-Une meilleure compréhension du fonctionnement du repository
-
-# Limites :
-Données non persistantes
-Les données sont perdues à l’arrêt de l’application
-
- # Conclusion
-Cette application permet de comprendre :
-Le fonctionnement du framework Spring Boot
-L’architecture MVC
-La séparation des responsabilités
-La gestion des données sans base de données réelle
-Elle constitue une base solide avant l’implémentation d’une version utilisant MySQL.
+Les tests peuvent être faits via Postman ou un navigateur.

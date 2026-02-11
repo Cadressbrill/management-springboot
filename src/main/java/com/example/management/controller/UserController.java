@@ -1,55 +1,38 @@
 package com.example.management.controller;
 
 import com.example.management.model.User;
-import com.example.management.repository.UserRepositoryImpl;
 import com.example.management.service.UserService;
-import com.example.management.service.UserServiceImpl;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@RestController
+@RequestMapping("/users")
 public class UserController {
 
-    private final UserService userService;
+    @Autowired
+    private UserService userService;
 
-    public UserController() {
-        UserRepositoryImpl userRepository = new UserRepositoryImpl();
-        this.userService = new UserServiceImpl(userRepository);
-    }
-
-    public void addUser(User user) {
+    @PostMapping("/add")
+    public String addUser(@RequestBody User user) {
         userService.addUser(user);
-        System.out.println("User added: " + user);
+        return "Utilisateur ajouté avec succès!";
     }
 
-    public void showAllUsers() {
-        List<User> users = userService.getAllUsers();
-        users.forEach(System.out::println);
+    @GetMapping("/{id}")
+    public User getUser(@PathVariable Long id) {
+        return userService.getUser(id);
     }
 
-    public void showUser(Long id) {
-        User user = userService.getUser(id);
-        System.out.println(user != null ? user : "User not found");
+    @GetMapping("/all")
+    public List<User> getAllUsers() {
+        return userService.getAllUsers();
     }
 
-    public void deleteUser(Long id) {
+    @DeleteMapping("/delete/{id}")
+    public String deleteUser(@PathVariable Long id) {
         userService.deleteUser(id);
-        System.out.println("User deleted with ID: " + id);
-    }
-
-    public static void main(String[] args) {
-        UserController controller = new UserController();
-
-        controller.addUser(new User(1L, "Alice", "alice@email.com"));
-        controller.addUser(new User(2L, "Bob", "bob@email.com"));
-
-        System.out.println("All users:");
-        controller.showAllUsers();
-
-        System.out.println("Get user ID 1:");
-        controller.showUser(1L);
-
-        controller.deleteUser(2L);
-        System.out.println("All users after deletion:");
-        controller.showAllUsers();
+        return "Utilisateur supprimé avec succès!";
     }
 }
